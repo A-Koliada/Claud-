@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback - Creatio Notifications</title>
+  <link rel="stylesheet" href="feedback.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>💬 Feedback & Support</h1>
+      <p class="subtitle">Help us improve Creatio Notifications</p>
+    </header>
+
+    <main class="content">
+      <!-- Feedback Form Section -->
+      <section class="card">
+        <h2>Send Feedback</h2>
+        <form id="feedbackForm" class="feedback-form">
+          <div class="form-group">
+            <label for="feedbackType">Feedback Type:</label>
+            <select id="feedbackType" required>
+              <option value="">Select type...</option>
+              <option value="bug">🐛 Bug Report</option>
+              <option value="feature">💡 Feature Request</option>
+              <option value="question">❓ Question</option>
+              <option value="improvement">✨ Improvement Suggestion</option>
+              <option value="other">💬 Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="feedbackSubject">Subject:</label>
+            <input type="text" id="feedbackSubject" placeholder="Brief description..." required>
+          </div>
+
+          <div class="form-group">
+            <label for="feedbackMessage">Message:</label>
+            <textarea id="feedbackMessage" rows="6" placeholder="Tell us more..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="feedbackEmail">Email (optional):</label>
+            <input type="email" id="feedbackEmail" placeholder="your.email@example.com">
+            <small>We'll only use this to respond to your feedback</small>
+          </div>
+
+          <button type="submit" class="button button-primary">
+            📤 Send Feedback
+          </button>
+        </form>
+      </section>
+
+      <!-- Contact Information -->
+      <section class="card">
+        <h2>Contact Us</h2>
+        <div class="contact-info">
+          <p>
+            <strong>Developer:</strong> Denvento<br>
+            <strong>Email:</strong> support@denvento.com<br>
+            <strong>Website:</strong> <a href="https://denvento.com" target="_blank">denvento.com</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Testing Section -->
+      <section class="card test-section">
+        <h2>🧪 Testing Tools</h2>
+        <p class="info-text">
+          Use these tools to test the extension functionality without connecting to Creatio.
+        </p>
+
+        <div class="test-buttons">
+          <button id="createTestVisa" class="button button-test" data-type="visa">
+            ✍️ Create Test Visa
+          </button>
+
+          <button id="createTestReminder" class="button button-test" data-type="reminder">
+            🔔 Create Test Reminder
+          </button>
+
+          <button id="createTestSystem" class="button button-test" data-type="system">
+            ⚙️ Create Test System Notification
+          </button>
+
+          <button id="createTestEmail" class="button button-test" data-type="email">
+            📧 Create Test Email Notification
+          </button>
+
+          <button id="createTestCustom" class="button button-test" data-type="custom">
+            ⭐ Create Test Custom Notification
+          </button>
+
+          <button id="createTestESN" class="button button-test" data-type="esn">
+            💬 Create Test ESN Notification
+          </button>
+        </div>
+
+        <div class="test-description">
+          <p>
+            <strong>What happens when you click?</strong>
+          </p>
+          <ul>
+            <li>A test notification will be created in the extension database</li>
+            <li>A popup window will appear (or system notification, based on your settings)</li>
+            <li>The notification will appear in the extension's notification list</li>
+            <li>The badge counter will be updated</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- System Information -->
+      <section class="card">
+        <h2>System Information</h2>
+        <div class="system-info">
+          <div class="info-row">
+            <span class="label">Extension Version:</span>
+            <span class="value" id="extensionVersion">1.0.1</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Browser:</span>
+            <span class="value" id="browserInfo">Loading...</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Connection Status:</span>
+            <span class="value" id="connectionStatus">Loading...</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Total Notifications:</span>
+            <span class="value" id="totalNotifications">Loading...</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="exportLogs" class="button button-secondary">
+            📥 Export Logs
+          </button>
+          <button id="clearData" class="button button-danger">
+            🗑️ Clear All Data
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Thank you for using Creatio Notifications! 🎉</p>
+    </footer>
+  </div>
+
+  <script type="module" src="feedback.js"></script>
+</body>
+</html>

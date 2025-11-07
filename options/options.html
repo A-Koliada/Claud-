@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Creatio Notifications</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>⚙️ Creatio Notifications Settings</h1>
+      <p class="subtitle">Configure your notification preferences</p>
+    </header>
+
+    <main class="content">
+      <!-- Connection Settings -->
+      <section class="card">
+        <h2>🔗 Connection Settings</h2>
+
+        <div class="form-group">
+          <label for="creatioUrl">Creatio URL:</label>
+          <input type="url" id="creatioUrl" placeholder="https://your-instance.creatio.com" required>
+          <small>Your Creatio instance URL (without trailing slash)</small>
+        </div>
+
+        <div class="form-group">
+          <label for="contactId">Contact ID (optional):</label>
+          <input type="text" id="contactId" placeholder="GUID of your contact">
+          <small>Your contact GUID in Creatio. Leave empty to detect automatically.</small>
+        </div>
+
+        <button id="testConnection" class="button button-secondary">
+          🔌 Test Connection
+        </button>
+
+        <div id="connectionStatus" class="status-message" style="display: none;"></div>
+      </section>
+
+      <!-- Notification Settings -->
+      <section class="card">
+        <h2>🔔 Notification Settings</h2>
+
+        <div class="form-group">
+          <label for="deliveryMode">Delivery Mode:</label>
+          <select id="deliveryMode">
+            <option value="miniWindow">Mini Window (Popup)</option>
+            <option value="systemNotification">System Notification</option>
+          </select>
+          <small>How notifications should be displayed</small>
+        </div>
+
+        <div class="form-group">
+          <label for="notificationTimeout">Auto-close Timeout (seconds):</label>
+          <input type="number" id="notificationTimeout" min="0" max="300" value="0">
+          <small>0 = manual close, >0 = auto-close after specified seconds</small>
+        </div>
+
+        <div class="form-group">
+          <label for="bringToFrontInterval">Bring to Front Interval (seconds):</label>
+          <input type="number" id="bringToFrontInterval" min="1" max="60" value="20">
+          <small>How often to bring notification window to front</small>
+        </div>
+
+        <div class="form-group">
+          <label for="repeatCount">Repeat Count:</label>
+          <input type="number" id="repeatCount" min="0" max="20" value="3">
+          <small>How many times to repeat bringing window to front (0-20)</small>
+        </div>
+      </section>
+
+      <!-- Notification Types -->
+      <section class="card">
+        <h2>📋 Notification Types</h2>
+        <p class="info-text">Enable or disable specific notification types</p>
+
+        <div class="notification-types">
+          <div class="type-item">
+            <label class="toggle-label">
+              <input type="checkbox" id="typeVisa" checked>
+              <span class="toggle-switch"></span>
+              <span class="type-name">✍️ Visa</span>
+            </label>
+            <input type="color" id="colorVisa" value="#E91E63" class="color-picker">
+          </div>
+
+          <div class="type-item">
+            <label class="toggle-label">
+              <input type="checkbox" id="typeReminder" checked>
+              <span class="toggle-switch"></span>
+              <span class="type-name">🔔 Reminder</span>
+            </label>
+            <input type="color" id="colorReminder" value="#FFB800" class="color-picker">
+          </div>
+
+          <div class="type-item">
+            <label class="toggle-label">
+              <input type="checkbox" id="typeSystem" checked>
+              <span class="toggle-switch"></span>
+              <span class="type-name">⚙️ System</span>
+            </label>
+            <input type="color" id="colorSystem" value="#FF4013" class="color-picker">
+          </div>
+
+          <div class="type-item">
+            <label class="toggle-label">
+              <input type="checkbox" id="typeEmail" checked>
+              <span class="toggle-switch"></span>
+              <span class="type-name">📧 Email</span>
+            </label>
+            <input type="color" id="colorEmail" value="#00B4D8" class="color-picker">
+          </div>
+
+          <div class="type-item">
+            <label class="toggle-label">
+              <input type="checkbox" id="typeCustom" checked>
+              <span class="toggle-switch"></span>
+              <span class="type-name">⭐ Custom</span>
+            </label>
+            <input type="color" id="colorCustom" value="#9D4EDD" class="color-picker">
+          </div>
+
+          <div class="type-item">
+            <label class="toggle-label">
+              <input type="checkbox" id="typeEsn" checked>
+              <span class="toggle-switch"></span>
+              <span class="type-name">💬 ESN</span>
+            </label>
+            <input type="color" id="colorEsn" value="#29BB74" class="color-picker">
+          </div>
+        </div>
+      </section>
+
+      <!-- Language Settings -->
+      <section class="card">
+        <h2>🌐 Language</h2>
+
+        <div class="form-group">
+          <label for="language">Interface Language:</label>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="uk">Українська (Ukrainian)</option>
+            <option value="pl">Polski (Polish)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <section class="card actions-card">
+        <div class="button-group">
+          <button id="saveSettings" class="button button-primary">
+            💾 Save Settings
+          </button>
+
+          <button id="resetSettings" class="button button-danger">
+            🔄 Reset to Defaults
+          </button>
+        </div>
+
+        <div id="saveStatus" class="status-message" style="display: none;"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Creatio Notifications v1.0.1 | Made with ❤️ by Denvento</p>
+    </footer>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

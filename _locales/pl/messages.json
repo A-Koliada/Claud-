@@ -1,0 +1,142 @@
+{
+  "extensionName": {
+    "message": "Creatio Powiadomienia",
+    "description": "Name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Powiadomienia na pulpicie i zarządzanie dla Creatio CRM",
+    "description": "Description of the extension"
+  },
+  "notifications": {
+    "message": "Powiadomienia",
+    "description": "Notifications tab label"
+  },
+  "options": {
+    "message": "Opcje",
+    "description": "Options tab label"
+  },
+  "feedback": {
+    "message": "Opinie",
+    "description": "Feedback tab label"
+  },
+  "all": {
+    "message": "Wszystkie",
+    "description": "All filter"
+  },
+  "unread": {
+    "message": "Nieprzeczytane",
+    "description": "Unread filter"
+  },
+  "read": {
+    "message": "Przeczytane",
+    "description": "Read filter"
+  },
+  "noNotifications": {
+    "message": "Brak powiadomień",
+    "description": "Empty state message"
+  },
+  "justNow": {
+    "message": "Teraz",
+    "description": "Relative time: just now"
+  },
+  "minutesAgo": {
+    "message": "minut temu",
+    "description": "Relative time: minutes ago"
+  },
+  "hoursAgo": {
+    "message": "godzin temu",
+    "description": "Relative time: hours ago"
+  },
+  "yesterday": {
+    "message": "Wczoraj",
+    "description": "Yesterday label"
+  },
+  "today": {
+    "message": "Dzisiaj",
+    "description": "Today label"
+  },
+  "markAsRead": {
+    "message": "Oznacz jako przeczytane",
+    "description": "Mark as read button"
+  },
+  "openInCreatio": {
+    "message": "Otwórz w Creatio",
+    "description": "Open in Creatio button"
+  },
+  "settings": {
+    "message": "Ustawienia",
+    "description": "Settings button"
+  },
+  "syncNow": {
+    "message": "Synchronizuj",
+    "description": "Sync button"
+  },
+  "testNotification": {
+    "message": "Utwórz testowe powiadomienie",
+    "description": "Test notification button"
+  },
+  "saveSettings": {
+    "message": "Zapisz ustawienia",
+    "description": "Save settings button"
+  },
+  "resetSettings": {
+    "message": "Przywróć domyślne",
+    "description": "Reset settings button"
+  },
+  "connectionSettings": {
+    "message": "Ustawienia połączenia",
+    "description": "Connection settings section"
+  },
+  "notificationSettings": {
+    "message": "Ustawienia powiadomień",
+    "description": "Notification settings section"
+  },
+  "creatioUrl": {
+    "message": "URL Creatio",
+    "description": "Creatio URL field label"
+  },
+  "contactId": {
+    "message": "ID kontaktu",
+    "description": "Contact ID field label"
+  },
+  "deliveryMode": {
+    "message": "Tryb dostarczania",
+    "description": "Delivery mode label"
+  },
+  "miniWindow": {
+    "message": "Mini okno",
+    "description": "Mini window option"
+  },
+  "systemNotification": {
+    "message": "Powiadomienie systemowe",
+    "description": "System notification option"
+  },
+  "autoCloseTimeout": {
+    "message": "Automatyczne zamknięcie",
+    "description": "Auto-close timeout label"
+  },
+  "visa": {
+    "message": "Wiza",
+    "description": "Visa notification type"
+  },
+  "reminder": {
+    "message": "Przypomnienie",
+    "description": "Reminder notification type"
+  },
+  "system": {
+    "message": "System",
+    "description": "System notification type"
+  },
+  "email": {
+    "message": "Email",
+    "description": "Email notification type"
+  },
+  "custom": {
+    "message": "Niestandardowe",
+    "description": "Custom notification type"
+  },
+  "esn": {
+    "message": "ESN",
+    "description": "ESN notification type"
+  }
+}

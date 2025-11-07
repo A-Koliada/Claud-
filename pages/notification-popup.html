@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification - Creatio</title>
+  <link rel="stylesheet" href="notification-popup.css">
+</head>
+<body>
+  <div class="notification-container">
+    <!-- Header -->
+    <div class="notification-header">
+      <div class="notification-type" id="notificationType">
+        <span class="type-emoji" id="typeEmoji">📬</span>
+        <span class="type-name" id="typeName">Notification</span>
+      </div>
+      <button class="close-button" id="closeButton" title="Close">✕</button>
+    </div>
+
+    <!-- Content -->
+    <div class="notification-content">
+      <h1 class="notification-title" id="notificationTitle">Loading...</h1>
+      <p class="notification-message" id="notificationMessage">Please wait...</p>
+      <div class="notification-meta">
+        <span class="notification-time" id="notificationTime"></span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="notification-actions">
+      <button class="action-button action-primary" id="openButton">
+        <span>🔗</span> Open in Creatio
+      </button>
+      <button class="action-button action-secondary" id="markReadButton">
+        <span>✓</span> Mark as Read
+      </button>
+    </div>
+
+    <!-- Visa Actions (shown only for Visa type) -->
+    <div class="visa-actions" id="visaActions" style="display: none;">
+      <h3>Visa Decision:</h3>
+      <div class="visa-buttons">
+        <button class="visa-button visa-approve" id="visaApprove">
+          <span>✓</span> Approve
+        </button>
+        <button class="visa-button visa-reject" id="visaReject">
+          <span>✗</span> Reject
+        </button>
+        <button class="visa-button visa-cancel" id="visaCancel">
+          <span>↺</span> Cancel Visa
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="notification-footer">
+      <img src="../assets/images/logo.png" alt="Creatio" class="logo" onerror="this.style.display='none'">
+      <span class="app-name">Creatio Notifications</span>
+    </div>
+  </div>
+
+  <script type="module" src="notification-popup.js"></script>
+</body>
+</html>

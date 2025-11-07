@@ -1,0 +1,142 @@
+{
+  "extensionName": {
+    "message": "Creatio Сповіщення",
+    "description": "Name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Десктопні сповіщення та управління для Creatio CRM",
+    "description": "Description of the extension"
+  },
+  "notifications": {
+    "message": "Сповіщення",
+    "description": "Notifications tab label"
+  },
+  "options": {
+    "message": "Налаштування",
+    "description": "Options tab label"
+  },
+  "feedback": {
+    "message": "Зворотній зв'язок",
+    "description": "Feedback tab label"
+  },
+  "all": {
+    "message": "Всі",
+    "description": "All filter"
+  },
+  "unread": {
+    "message": "Непрочитані",
+    "description": "Unread filter"
+  },
+  "read": {
+    "message": "Прочитані",
+    "description": "Read filter"
+  },
+  "noNotifications": {
+    "message": "Поки що немає сповіщень",
+    "description": "Empty state message"
+  },
+  "justNow": {
+    "message": "Щойно",
+    "description": "Relative time: just now"
+  },
+  "minutesAgo": {
+    "message": "хвилин тому",
+    "description": "Relative time: minutes ago"
+  },
+  "hoursAgo": {
+    "message": "годин тому",
+    "description": "Relative time: hours ago"
+  },
+  "yesterday": {
+    "message": "Вчора",
+    "description": "Yesterday label"
+  },
+  "today": {
+    "message": "Сьогодні",
+    "description": "Today label"
+  },
+  "markAsRead": {
+    "message": "Позначити прочитаним",
+    "description": "Mark as read button"
+  },
+  "openInCreatio": {
+    "message": "Відкрити в Creatio",
+    "description": "Open in Creatio button"
+  },
+  "settings": {
+    "message": "Налаштування",
+    "description": "Settings button"
+  },
+  "syncNow": {
+    "message": "Синхронізувати",
+    "description": "Sync button"
+  },
+  "testNotification": {
+    "message": "Створити тестове сповіщення",
+    "description": "Test notification button"
+  },
+  "saveSettings": {
+    "message": "Зберегти налаштування",
+    "description": "Save settings button"
+  },
+  "resetSettings": {
+    "message": "Скинути до стандартних",
+    "description": "Reset settings button"
+  },
+  "connectionSettings": {
+    "message": "Налаштування підключення",
+    "description": "Connection settings section"
+  },
+  "notificationSettings": {
+    "message": "Налаштування сповіщень",
+    "description": "Notification settings section"
+  },
+  "creatioUrl": {
+    "message": "URL Creatio",
+    "description": "Creatio URL field label"
+  },
+  "contactId": {
+    "message": "ID контакту",
+    "description": "Contact ID field label"
+  },
+  "deliveryMode": {
+    "message": "Режим доставки",
+    "description": "Delivery mode label"
+  },
+  "miniWindow": {
+    "message": "Міні-вікно",
+    "description": "Mini window option"
+  },
+  "systemNotification": {
+    "message": "Системне сповіщення",
+    "description": "System notification option"
+  },
+  "autoCloseTimeout": {
+    "message": "Автозакриття через",
+    "description": "Auto-close timeout label"
+  },
+  "visa": {
+    "message": "Віза",
+    "description": "Visa notification type"
+  },
+  "reminder": {
+    "message": "Нагадування",
+    "description": "Reminder notification type"
+  },
+  "system": {
+    "message": "Системне",
+    "description": "System notification type"
+  },
+  "email": {
+    "message": "Пошта",
+    "description": "Email notification type"
+  },
+  "custom": {
+    "message": "Спеціальне",
+    "description": "Custom notification type"
+  },
+  "esn": {
+    "message": "ESN",
+    "description": "ESN notification type"
+  }
+}

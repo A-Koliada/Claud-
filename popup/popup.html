@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creatio Notifications</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1 class="title">Creatio Notifications</h1>
+      <span id="connectionStatus" class="connection-status disconnected">●</span>
+    </div>
+    <div class="header-right">
+      <button id="syncButton" class="icon-button" title="Sync now">
+        <span>🔄</span>
+      </button>
+      <button id="settingsButton" class="icon-button" title="Settings">
+        <span>⚙️</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="notifications">
+      Notifications
+      <span id="notificationCount" class="badge">0</span>
+    </button>
+    <button class="tab" data-tab="options">Options</button>
+    <button class="tab" data-tab="feedback">Feedback</button>
+  </div>
+
+  <!-- Tab Content: Notifications -->
+  <div id="notificationsTab" class="tab-content active">
+    <!-- Filters -->
+    <div class="filters">
+      <button class="filter-button active" data-filter="all">All</button>
+      <button class="filter-button" data-filter="unread">Unread</button>
+      <button class="filter-button" data-filter="read">Read</button>
+    </div>
+
+    <!-- Notifications List -->
+    <div id="notificationsList" class="notifications-list">
+      <!-- Notifications will be dynamically inserted here -->
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>No notifications yet</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Content: Options -->
+  <div id="optionsTab" class="tab-content">
+    <div class="options-container">
+      <h2>Quick Options</h2>
+
+      <div class="option-group">
+        <label for="deliveryMode">Delivery Mode:</label>
+        <select id="deliveryMode">
+          <option value="miniWindow">Mini Window</option>
+          <option value="systemNotification">System Notification</option>
+        </select>
+      </div>
+
+      <div class="option-group">
+        <label for="notificationTimeout">Auto-close timeout (seconds):</label>
+        <input type="number" id="notificationTimeout" min="0" max="300" value="0">
+        <small>0 = manual close</small>
+      </div>
+
+      <div class="option-group">
+        <button id="openFullSettings" class="primary-button">
+          Open Full Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Content: Feedback -->
+  <div id="feedbackTab" class="tab-content">
+    <div class="feedback-container">
+      <h2>Feedback & Support</h2>
+
+      <div class="feedback-section">
+        <p>Have questions or suggestions? We'd love to hear from you!</p>
+
+        <div class="button-group">
+          <button id="openInstructions" class="secondary-button">
+            📖 View Instructions
+          </button>
+          <button id="openFeedbackPage" class="secondary-button">
+            💬 Send Feedback
+          </button>
+        </div>
+
+        <!-- Test Button -->
+        <div class="test-section">
+          <h3>Testing</h3>
+          <button id="createTestNotification" class="test-button">
+            🧪 Create Test Notification
+          </button>
+          <p class="test-description">
+            Create a test Visa notification to see how the extension works
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span class="version">v1.0.1</span>
+    <span class="sync-status" id="syncStatus">Last sync: Never</span>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

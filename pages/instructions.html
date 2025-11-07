@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instructions - Creatio Notifications</title>
+  <link rel="stylesheet" href="feedback.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>📖 Getting Started with Creatio Notifications</h1>
+      <p class="subtitle">Your complete guide to setup and usage</p>
+    </header>
+
+    <main class="content">
+      <!-- Welcome -->
+      <section class="card">
+        <h2>👋 Welcome!</h2>
+        <p>
+          Thank you for installing Creatio Notifications! This extension brings your Creatio CRM notifications
+          directly to your browser, ensuring you never miss important updates.
+        </p>
+      </section>
+
+      <!-- Quick Setup -->
+      <section class="card">
+        <h2>🚀 Quick Setup (3 Steps)</h2>
+
+        <div class="step">
+          <h3>Step 1: Configure Connection</h3>
+          <p>Open the extension settings and enter your Creatio URL:</p>
+          <ul>
+            <li>Click the extension icon in your browser toolbar</li>
+            <li>Go to "Options" tab or click the settings gear icon</li>
+            <li>Enter your Creatio URL (e.g., https://your-instance.creatio.com)</li>
+            <li>Optionally, enter your Contact ID for better filtering</li>
+            <li>Click "Test Connection" to verify</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <h3>Step 2: Login to Creatio</h3>
+          <p>Make sure you're logged into your Creatio instance:</p>
+          <ul>
+            <li>Open your Creatio URL in a new tab</li>
+            <li>Login with your credentials</li>
+            <li>The extension will use your existing session</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <h3>Step 3: Test Notifications</h3>
+          <p>Verify everything works:</p>
+          <ul>
+            <li>Go to "Feedback" tab in the extension popup</li>
+            <li>Click "🧪 Create Test Notification"</li>
+            <li>You should see a popup window with the test notification</li>
+            <li>The notification should also appear in your notification list</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="card">
+        <h2>✨ Key Features</h2>
+
+        <div class="feature">
+          <h3>🔔 Real-time Notifications</h3>
+          <p>
+            Receive instant desktop notifications for important events in Creatio, including visas,
+            reminders, system messages, emails, and more.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>📋 Notification Management</h3>
+          <p>
+            View, filter, and manage all your notifications in one place. Mark as read/unread,
+            delete, or open directly in Creatio.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>✍️ Visa Approvals</h3>
+          <p>
+            Approve or reject visa requests directly from the notification popup without opening Creatio.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>⚙️ Flexible Settings</h3>
+          <p>
+            Customize notification behavior, colors, delivery modes, and more to match your preferences.
+          </p>
+        </div>
+
+        <div class="feature">
+          <h3>🌐 Multi-language Support</h3>
+          <p>
+            Available in English, Ukrainian, and Polish. Change language in settings.
+          </p>
+        </div>
+      </section>
+
+      <!-- Usage Tips -->
+      <section class="card">
+        <h2>💡 Usage Tips</h2>
+
+        <ul>
+          <li><strong>Badge Counter:</strong> Shows the number of unread notifications</li>
+          <li><strong>Quick Sync:</strong> Click the sync button (🔄) to manually refresh notifications</li>
+          <li><strong>Filters:</strong> Use "All", "Unread", or "Read" filters to organize your notifications</li>
+          <li><strong>Keyboard Shortcuts:</strong> Press ESC to close popup windows, Enter to open in Creatio</li>
+          <li><strong>Notification Types:</strong> Enable/disable specific types in settings</li>
+          <li><strong>Colors:</strong> Customize notification colors for easy identification</li>
+        </ul>
+      </section>
+
+      <!-- Troubleshooting -->
+      <section class="card">
+        <h2>🔧 Troubleshooting</h2>
+
+        <div class="faq">
+          <h3>Q: Notifications not appearing?</h3>
+          <p>A: Make sure you're logged into Creatio and the connection is successful. Check settings.</p>
+        </div>
+
+        <div class="faq">
+          <h3>Q: Connection test fails?</h3>
+          <p>A: Verify your Creatio URL is correct and starts with https://. Ensure you're logged in.</p>
+        </div>
+
+        <div class="faq">
+          <h3>Q: How to reset everything?</h3>
+          <p>A: Go to Feedback page and use "Clear All Data" button. This will reset the extension.</p>
+        </div>
+
+        <div class="faq">
+          <h3>Q: Need more help?</h3>
+          <p>A: Contact us via the Feedback page or email support@denvento.com</p>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="card">
+        <h2>🎯 Quick Actions</h2>
+
+        <div class="button-group">
+          <button onclick="chrome.runtime.openOptionsPage()" class="button button-primary">
+            ⚙️ Open Settings
+          </button>
+
+          <button onclick="chrome.tabs.create({url: chrome.runtime.getURL('pages/feedback.html')})"
+                  class="button button-secondary">
+            💬 Give Feedback
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Need help? Contact us at support@denvento.com</p>
+      <p>Creatio Notifications v1.0.1 | Made with ❤️ by Denvento</p>
+    </footer>
+  </div>
+
+  <style>
+    .step {
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #f5f7fa;
+      border-radius: 8px;
+      border-left: 4px solid #4CAF50;
+    }
+
+    .step h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #4CAF50;
+    }
+
+    .step ul {
+      margin-left: 20px;
+      margin-top: 8px;
+    }
+
+    .step li {
+      margin-bottom: 4px;
+      line-height: 1.6;
+    }
+
+    .feature {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #f5f7fa;
+      border-radius: 6px;
+    }
+
+    .feature h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .faq {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #fff3cd;
+      border-radius: 6px;
+      border-left: 4px solid #FFC107;
+    }
+
+    .faq h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #856404;
+    }
+
+    .faq p {
+      color: #856404;
+      font-size: 13px;
+    }
+
+    ul {
+      line-height: 1.8;
+    }
+
+    li strong {
+      color: #4CAF50;
+    }
+  </style>
+</body>
+</html>
