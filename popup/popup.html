@@ -4,117 +4,458 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Creatio Notifications</title>
+  <link rel="stylesheet" href="../ui/styles/variables.css">
+  <link rel="stylesheet" href="../ui/styles/common.css">
+  <link rel="stylesheet" href="../ui/styles/animations.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <!-- Header -->
-  <div class="header">
+  <header class="app-header">
     <div class="header-left">
-      <h1 class="title">Creatio Notifications</h1>
-      <span id="connectionStatus" class="connection-status disconnected">●</span>
+      <img src="../assets/icons/icon-48.png" alt="Creatio" class="app-icon">
+      <div class="app-title">
+        <span class="app-name">Creatio</span>
+        <span class="app-name-accent">NOTIFICATION</span>
+      </div>
     </div>
+
     <div class="header-right">
-      <button id="syncButton" class="icon-button" title="Sync now">
-        <span>🔄</span>
-      </button>
-      <button id="settingsButton" class="icon-button" title="Settings">
-        <span>⚙️</span>
+      <button class="sync-button" id="syncButton" title="Sync with Creatio">
+        <svg class="sync-icon" width="20" height="20" viewBox="0 0 24 24">
+          <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" fill="currentColor"/>
+        </svg>
       </button>
     </div>
-  </div>
 
-  <!-- Tabs -->
-  <div class="tabs">
-    <button class="tab active" data-tab="notifications">
-      Notifications
-      <span id="notificationCount" class="badge">0</span>
+    <div class="connection-status" id="connectionStatus" data-state="disconnected">
+      <span class="status-indicator"></span>
+      <span class="status-text">Disconnected</span>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="app-navigation">
+    <button class="nav-tab active" data-tab="notifications">
+      <svg class="tab-icon" width="20" height="20">
+        <use href="#icon-bell"></use>
+      </svg>
+      <span class="tab-label">Notifications</span>
     </button>
-    <button class="tab" data-tab="options">Options</button>
-    <button class="tab" data-tab="feedback">Feedback</button>
-  </div>
 
-  <!-- Tab Content: Notifications -->
-  <div id="notificationsTab" class="tab-content active">
-    <!-- Filters -->
-    <div class="filters">
-      <button class="filter-button active" data-filter="all">All</button>
-      <button class="filter-button" data-filter="unread">Unread</button>
-      <button class="filter-button" data-filter="read">Read</button>
-    </div>
+    <button class="nav-tab" data-tab="settings">
+      <svg class="tab-icon" width="20" height="20">
+        <use href="#icon-settings"></use>
+      </svg>
+      <span class="tab-label">Settings</span>
+    </button>
 
-    <!-- Notifications List -->
-    <div id="notificationsList" class="notifications-list">
-      <!-- Notifications will be dynamically inserted here -->
-      <div class="empty-state">
-        <div class="empty-icon">📭</div>
-        <p>No notifications yet</p>
+    <button class="nav-tab" data-tab="instructions">
+      <svg class="tab-icon" width="20" height="20">
+        <use href="#icon-document"></use>
+      </svg>
+      <span class="tab-label">Instructions</span>
+    </button>
+
+    <button class="nav-tab" data-tab="feedback">
+      <svg class="tab-icon" width="20" height="20">
+        <use href="#icon-message"></use>
+      </svg>
+      <span class="tab-label">Feedback</span>
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <div class="content-wrapper">
+      <!-- Notifications Tab Content -->
+      <div id="notifications-content" class="tab-content active">
+        <div class="notifications-header">
+          <div class="header-left-section">
+            <h2 class="section-title">Notifications <span class="count-badge" id="totalCount">0</span></h2>
+
+            <!-- Фільтр трипозиційний -->
+            <div class="filter-toggle">
+              <button class="filter-option active" data-filter="all">
+                All <span class="filter-count" id="allCount">0</span>
+              </button>
+              <button class="filter-option" data-filter="unread">
+                Unread <span class="filter-count" id="unreadCount">0</span>
+              </button>
+              <button class="filter-option" data-filter="read">
+                Read <span class="filter-count" id="readCount">0</span>
+              </button>
+            </div>
+
+            <!-- Dropdown типів -->
+            <select class="type-filter-select" id="typeFilter">
+              <option value="all" selected>All Types</option>
+              <option value="visa">✍️ Visa</option>
+              <option value="reminder">🔔 Reminder</option>
+              <option value="system">⚙️ System</option>
+              <option value="email">📧 Email</option>
+              <option value="custom">⭐ Custom</option>
+              <option value="esn">💬 ESN</option>
+            </select>
+          </div>
+
+          <div class="header-right-section">
+            <button class="action-button" id="refreshBtn" title="Refresh">
+              <svg width="16" height="16">
+                <use href="#icon-refresh"></use>
+              </svg>
+            </button>
+            <button class="action-button" id="markAllReadBtn" title="Mark all as read">
+              <svg width="16" height="16">
+                <use href="#icon-check-all"></use>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Список повідомлень -->
+        <div class="notifications-list" id="notificationsList">
+          <!-- Empty State -->
+          <div class="empty-state" id="emptyState">
+            <svg class="empty-icon" width="64" height="64">
+              <use href="#icon-bell"></use>
+            </svg>
+            <p class="empty-text">No new notifications</p>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Tab Content: Options -->
-  <div id="optionsTab" class="tab-content">
-    <div class="options-container">
-      <h2>Quick Options</h2>
+      <!-- Settings Tab Content -->
+      <div id="settings-content" class="tab-content">
+        <div class="settings-header">
+          <h2 class="section-title">Settings</h2>
+          <div class="settings-actions">
+            <button class="btn btn-primary" id="saveSettingsBtn">SAVE</button>
+            <button class="btn btn-secondary" id="resetSettingsBtn">Reset</button>
+          </div>
+        </div>
 
-      <div class="option-group">
-        <label for="deliveryMode">Delivery Mode:</label>
-        <select id="deliveryMode">
-          <option value="miniWindow">Mini Window</option>
-          <option value="systemNotification">System Notification</option>
-        </select>
+        <form class="settings-form" id="settingsForm">
+          <!-- Connection Settings Group -->
+          <div class="settings-group">
+            <h3 class="group-title">Connection</h3>
+
+            <div class="form-field">
+              <label for="creatioUrl">Creatio URL:</label>
+              <input
+                type="url"
+                id="creatioUrl"
+                name="creatioUrl"
+                placeholder="https://113299-studio.creatio.com/"
+                required
+              />
+              <span class="field-description">URL of your Creatio system to receive notifications</span>
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="testConnectionBtn">
+              Test Connection
+            </button>
+          </div>
+
+          <!-- Notification Timing Group -->
+          <div class="settings-group">
+            <h3 class="group-title">Notification Timing</h3>
+
+            <div class="form-field">
+              <label for="notificationTimeout">Notification timeout (sec):</label>
+              <input
+                type="number"
+                id="notificationTimeout"
+                name="notificationTimeout"
+                min="0"
+                value="0"
+              />
+              <span class="field-description">0 = manual close, &gt;0 = auto close</span>
+            </div>
+
+            <div class="form-field">
+              <label for="bringToFrontInterval">Bring to front interval (sec):</label>
+              <input
+                type="number"
+                id="bringToFrontInterval"
+                name="bringToFrontInterval"
+                min="0"
+                value="20"
+              />
+              <span class="field-description">Frequency of bringing windows to front</span>
+            </div>
+
+            <div class="form-field">
+              <label for="repeatCount">Repeat count:</label>
+              <select id="repeatCount" name="repeatCount">
+                <option value="0">0 - No repeats</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="Infinity">∞ - Until action</option>
+              </select>
+              <span class="field-description">Number of reminder shows for a notification</span>
+            </div>
+          </div>
+
+          <!-- Notification Delivery Mode -->
+          <div class="settings-group">
+            <h3 class="group-title">Notification delivery mode:</h3>
+
+            <div class="form-field">
+              <select id="deliveryMode" name="deliveryMode">
+                <option value="miniWindow" selected>Mini browser window</option>
+                <option value="systemNotification">System notification OS</option>
+              </select>
+              <span class="field-description">Choose how popup notifications should appear</span>
+            </div>
+          </div>
+
+          <!-- Notification Types Colors -->
+          <div class="settings-group">
+            <h3 class="group-title">Notification Types</h3>
+
+            <div class="notification-types-list">
+              <div class="type-color-row">
+                <label class="type-label">
+                  <input type="checkbox" name="type-enabled-visa" checked />
+                  <span class="type-emoji">✍️</span>
+                  <span class="type-name">Visa</span>
+                </label>
+                <input type="color" name="color-visa" value="#E91E63" class="color-picker" />
+              </div>
+
+              <div class="type-color-row">
+                <label class="type-label">
+                  <input type="checkbox" name="type-enabled-reminder" checked />
+                  <span class="type-emoji">🔔</span>
+                  <span class="type-name">Reminder</span>
+                </label>
+                <input type="color" name="color-reminder" value="#FFB800" class="color-picker" />
+              </div>
+
+              <div class="type-color-row">
+                <label class="type-label">
+                  <input type="checkbox" name="type-enabled-system" checked />
+                  <span class="type-emoji">⚙️</span>
+                  <span class="type-name">System</span>
+                </label>
+                <input type="color" name="color-system" value="#FF4013" class="color-picker" />
+              </div>
+
+              <div class="type-color-row">
+                <label class="type-label">
+                  <input type="checkbox" name="type-enabled-email" checked />
+                  <span class="type-emoji">📧</span>
+                  <span class="type-name">Email</span>
+                </label>
+                <input type="color" name="color-email" value="#00B4D8" class="color-picker" />
+              </div>
+
+              <div class="type-color-row">
+                <label class="type-label">
+                  <input type="checkbox" name="type-enabled-custom" checked />
+                  <span class="type-emoji">⭐</span>
+                  <span class="type-name">Custom</span>
+                </label>
+                <input type="color" name="color-custom" value="#9D4EDD" class="color-picker" />
+              </div>
+
+              <div class="type-color-row">
+                <label class="type-label">
+                  <input type="checkbox" name="type-enabled-esn" checked />
+                  <span class="type-emoji">💬</span>
+                  <span class="type-name">ESN</span>
+                </label>
+                <input type="color" name="color-esn" value="#29BB74" class="color-picker" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Language Settings -->
+          <div class="settings-group">
+            <h3 class="group-title">Language:</h3>
+
+            <div class="form-field">
+              <select id="language" name="language">
+                <option value="en">English</option>
+                <option value="uk">Українська</option>
+                <option value="pl">Polski</option>
+              </select>
+              <span class="field-description">Extension interface language</span>
+            </div>
+          </div>
+
+          <!-- Debug Tools -->
+          <div class="settings-group">
+            <h3 class="group-title">Debug Tools</h3>
+
+            <div class="debug-buttons">
+              <button type="button" class="btn btn-secondary" id="exportLogsBtn">
+                Export Logs
+              </button>
+              <button type="button" class="btn btn-secondary" id="clearCacheBtn">
+                Clear Cache
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
 
-      <div class="option-group">
-        <label for="notificationTimeout">Auto-close timeout (seconds):</label>
-        <input type="number" id="notificationTimeout" min="0" max="300" value="0">
-        <small>0 = manual close</small>
-      </div>
+      <!-- Instructions Tab Content -->
+      <div id="instructions-content" class="tab-content">
+        <h2 class="section-title">Instructions</h2>
 
-      <div class="option-group">
-        <button id="openFullSettings" class="primary-button">
-          Open Full Settings
+        <ol class="instructions-list">
+          <li class="instruction-item">
+            <span class="instruction-number">1.</span>
+            <span class="instruction-text">Download and install Creatio package</span>
+          </li>
+          <li class="instruction-item">
+            <span class="instruction-number">2.</span>
+            <span class="instruction-text">Specify your Creatio system URL</span>
+          </li>
+          <li class="instruction-item">
+            <span class="instruction-number">3.</span>
+            <span class="instruction-text">Configure notification settings</span>
+          </li>
+          <li class="instruction-item">
+            <span class="instruction-number">4.</span>
+            <span class="instruction-text">Set display duration</span>
+          </li>
+        </ol>
+
+        <button class="btn btn-primary download-btn" id="downloadPackageBtn">
+          Download Package
         </button>
       </div>
-    </div>
-  </div>
 
-  <!-- Tab Content: Feedback -->
-  <div id="feedbackTab" class="tab-content">
-    <div class="feedback-container">
-      <h2>Feedback & Support</h2>
+      <!-- Feedback Tab Content -->
+      <div id="feedback-content" class="tab-content">
+        <h2 class="section-title">Send feedback or suggestion</h2>
 
-      <div class="feedback-section">
-        <p>Have questions or suggestions? We'd love to hear from you!</p>
-
-        <div class="button-group">
-          <button id="openInstructions" class="secondary-button">
-            📖 View Instructions
-          </button>
-          <button id="openFeedbackPage" class="secondary-button">
-            💬 Send Feedback
-          </button>
+        <!-- Star Rating -->
+        <div class="star-rating" id="starRating">
+          <svg class="star" data-rating="1" width="48" height="48">
+            <use href="#icon-star"></use>
+          </svg>
+          <svg class="star" data-rating="2" width="48" height="48">
+            <use href="#icon-star"></use>
+          </svg>
+          <svg class="star" data-rating="3" width="48" height="48">
+            <use href="#icon-star"></use>
+          </svg>
+          <svg class="star" data-rating="4" width="48" height="48">
+            <use href="#icon-star"></use>
+          </svg>
+          <svg class="star" data-rating="5" width="48" height="48">
+            <use href="#icon-star"></use>
+          </svg>
         </div>
 
-        <!-- Test Button -->
-        <div class="test-section">
-          <h3>Testing</h3>
-          <button id="createTestNotification" class="test-button">
-            🧪 Create Test Notification
+        <!-- Message Textarea -->
+        <div class="feedback-form">
+          <textarea
+            id="feedbackMessage"
+            placeholder="Message"
+            rows="8"
+          ></textarea>
+
+          <button class="btn btn-primary send-btn" id="sendFeedbackBtn">
+            Send
           </button>
-          <p class="test-description">
-            Create a test Visa notification to see how the extension works
-          </p>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
   <!-- Footer -->
-  <div class="footer">
-    <span class="version">v1.0.1</span>
-    <span class="sync-status" id="syncStatus">Last sync: Never</span>
-  </div>
+  <footer class="app-footer">
+    <a href="https://denvento.com" target="_blank" class="footer-link">
+      <span class="footer-text">Denvento-Opus</span>
+    </a>
+  </footer>
+
+  <!-- Template для картки повідомлення -->
+  <template id="notification-card-template">
+    <div class="notification-card" data-id="" data-type="">
+      <!-- Кольорова смуга ліворуч -->
+      <div class="notification-stripe"></div>
+
+      <div class="notification-content">
+        <!-- Заголовок та мета-інформація -->
+        <div class="notification-header">
+          <div class="notification-title-section">
+            <h3 class="notification-title"></h3>
+            <span class="notification-type-badge"></span>
+          </div>
+          <span class="notification-date"></span>
+        </div>
+
+        <!-- Тіло повідомлення -->
+        <p class="notification-message"></p>
+
+        <!-- Visa voting (тільки для типу Visa) -->
+        <div class="visa-voting hidden">
+          <label class="voting-label">Voting</label>
+          <select class="visa-dropdown">
+            <option value="">Select decision</option>
+            <option value="positive">Positive</option>
+            <option value="negative">Negative</option>
+            <option value="canceled">Canceled</option>
+          </select>
+        </div>
+
+        <!-- Actions -->
+        <div class="notification-actions">
+          <button class="action-icon-btn delete-btn" title="Delete">
+            <svg width="16" height="16">
+              <use href="#icon-trash"></use>
+            </svg>
+          </button>
+          <button class="action-icon-btn mark-read-btn" title="Mark as read">
+            <svg width="16" height="16">
+              <use href="#icon-check"></use>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- SVG Спрайт -->
+  <svg style="display: none;">
+    <symbol id="icon-bell" viewBox="0 0 24 24">
+      <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-document" viewBox="0 0 24 24">
+      <path d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M16,18H8v-2h8V18z M16,14H8v-2h8V14z M13,9V3.5 L18.5,9H13z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24">
+      <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+      <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-check-all" viewBox="0 0 24 24">
+      <path d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24">
+      <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="currentColor"/>
+    </symbol>
+  </svg>
 
   <script type="module" src="popup.js"></script>
 </body>

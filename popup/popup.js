@@ -1,37 +1,33 @@
 /**
  * Popup UI logic for Creatio Notifications Extension
+ * Enhanced version with new design from PROMPT 2
  */
 
-// State
+// ===== STATE =====
 let currentFilter = 'all';
 let currentTab = 'notifications';
+let currentTypeFilter = 'all';
 let notifications = [];
+let selectedRating = 0;
 
-// Initialize popup
+// ===== INITIALIZATION =====
 document.addEventListener('DOMContentLoaded', async () => {
   await initializePopup();
   setupEventListeners();
   await loadNotifications();
   await updateConnectionStatus();
-  await updateSyncStatus();
+  startAutoRefresh();
 });
 
-/**
- * Initialize popup
- */
 async function initializePopup() {
-  console.log('Initializing popup...');
-
-  // Load settings
+  console.log('Initializing popup with new design...');
   await loadSettings();
 }
 
-/**
- * Setup event listeners
- */
+// ===== EVENT LISTENERS =====
 function setupEventListeners() {
   // Tab switching
-  document.querySelectorAll('.tab').forEach(tab => {
+  document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const tabName = tab.dataset.tab;
       switchTab(tabName);
@@ -39,36 +35,85 @@ function setupEventListeners() {
   });
 
   // Filter buttons
-  document.querySelectorAll('.filter-button').forEach(button => {
+  document.querySelectorAll('.filter-option').forEach(button => {
     button.addEventListener('click', () => {
       const filter = button.dataset.filter;
       setFilter(filter);
     });
   });
 
+  // Type filter dropdown
+  const typeFilter = document.getElementById('typeFilter');
+  if (typeFilter) {
+    typeFilter.addEventListener('change', (e) => {
+      currentTypeFilter = e.target.value;
+      renderNotifications();
+    });
+  }
+
   // Header buttons
-  document.getElementById('syncButton').addEventListener('click', handleSync);
-  document.getElementById('settingsButton').addEventListener('click', openSettings);
+  const syncButton = document.getElementById('syncButton');
+  if (syncButton) {
+    syncButton.addEventListener('click', handleSync);
+  }
 
-  // Options buttons
-  document.getElementById('deliveryMode')?.addEventListener('change', saveQuickOption);
-  document.getElementById('notificationTimeout')?.addEventListener('change', saveQuickOption);
-  document.getElementById('openFullSettings')?.addEventListener('click', openSettings);
+  const refreshBtn = document.getElementById('refreshBtn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', handleSync);
+  }
 
-  // Feedback buttons
-  document.getElementById('openInstructions')?.addEventListener('click', openInstructions);
-  document.getElementById('openFeedbackPage')?.addEventListener('click', openFeedbackPage);
-  document.getElementById('createTestNotification')?.addEventListener('click', createTestNotification);
+  const markAllReadBtn = document.getElementById('markAllReadBtn');
+  if (markAllReadBtn) {
+    markAllReadBtn.addEventListener('click', handleMarkAllRead);
+  }
+
+  // Settings buttons
+  const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+  if (saveSettingsBtn) {
+    saveSettingsBtn.addEventListener('click', handleSaveSettings);
+  }
+
+  const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+  if (resetSettingsBtn) {
+    resetSettingsBtn.addEventListener('click', handleResetSettings);
+  }
+
+  const testConnectionBtn = document.getElementById('testConnectionBtn');
+  if (testConnectionBtn) {
+    testConnectionBtn.addEventListener('click', handleTestConnection);
+  }
+
+  const exportLogsBtn = document.getElementById('exportLogsBtn');
+  if (exportLogsBtn) {
+    exportLogsBtn.addEventListener('click', handleExportLogs);
+  }
+
+  const clearCacheBtn = document.getElementById('clearCacheBtn');
+  if (clearCacheBtn) {
+    clearCacheBtn.addEventListener('click', handleClearCache);
+  }
+
+  // Instructions buttons
+  const downloadPackageBtn = document.getElementById('downloadPackageBtn');
+  if (downloadPackageBtn) {
+    downloadPackageBtn.addEventListener('click', handleDownloadPackage);
+  }
+
+  // Feedback - Star Rating
+  setupStarRating();
+
+  const sendFeedbackBtn = document.getElementById('sendFeedbackBtn');
+  if (sendFeedbackBtn) {
+    sendFeedbackBtn.addEventListener('click', handleSendFeedback);
+  }
 }
 
-/**
- * Switch tab
- */
+// ===== TAB SWITCHING =====
 function switchTab(tabName) {
   currentTab = tabName;
 
   // Update tab buttons
-  document.querySelectorAll('.tab').forEach(tab => {
+  document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.classList.toggle('active', tab.dataset.tab === tabName);
   });
 
@@ -77,26 +122,25 @@ function switchTab(tabName) {
     content.classList.remove('active');
   });
 
-  const contentMap = {
-    'notifications': 'notificationsTab',
-    'options': 'optionsTab',
-    'feedback': 'feedbackTab'
-  };
-
-  const activeContent = document.getElementById(contentMap[tabName]);
+  const activeContent = document.getElementById(`${tabName}-content`);
   if (activeContent) {
     activeContent.classList.add('active');
   }
+
+  // Load data if needed
+  if (tabName === 'notifications') {
+    loadNotifications();
+  } else if (tabName === 'settings') {
+    loadSettings();
+  }
 }
 
-/**
- * Set filter
- */
+// ===== FILTER MANAGEMENT =====
 function setFilter(filter) {
   currentFilter = filter;
 
   // Update filter buttons
-  document.querySelectorAll('.filter-button').forEach(button => {
+  document.querySelectorAll('.filter-option').forEach(button => {
     button.classList.toggle('active', button.dataset.filter === filter);
   });
 
@@ -104,9 +148,7 @@ function setFilter(filter) {
   renderNotifications();
 }
 
-/**
- * Load notifications from background
- */
+// ===== NOTIFICATIONS LOADING =====
 async function loadNotifications() {
   try {
     const response = await chrome.runtime.sendMessage({
@@ -114,80 +156,131 @@ async function loadNotifications() {
       filters: {}
     });
 
-    if (response.success) {
+    if (response && response.success) {
       notifications = response.notifications || [];
       renderNotifications();
-      updateNotificationCount();
+      updateNotificationCounts();
     }
   } catch (error) {
     console.error('Failed to load notifications:', error);
   }
 }
 
-/**
- * Render notifications list
- */
 function renderNotifications() {
   const listContainer = document.getElementById('notificationsList');
+  const emptyState = document.getElementById('emptyState');
+
+  if (!listContainer) return;
 
   // Filter notifications
   let filtered = notifications;
 
+  // Filter by read/unread
   if (currentFilter === 'unread') {
-    filtered = notifications.filter(n => !n.DnIsRead);
+    filtered = filtered.filter(n => !n.DnIsRead);
   } else if (currentFilter === 'read') {
-    filtered = notifications.filter(n => n.DnIsRead);
+    filtered = filtered.filter(n => n.DnIsRead);
+  }
+
+  // Filter by type
+  if (currentTypeFilter !== 'all') {
+    filtered = filtered.filter(n => getTypeName(n.DnNotificationTypeId) === currentTypeFilter);
   }
 
   // Sort by date (newest first)
   filtered.sort((a, b) => new Date(b.CreatedOn) - new Date(a.CreatedOn));
 
-  // Render
+  // Clear existing notifications except empty state
+  const existingCards = listContainer.querySelectorAll('.notification-card');
+  existingCards.forEach(card => card.remove());
+
   if (filtered.length === 0) {
-    listContainer.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon">📭</div>
-        <p>No notifications to display</p>
-      </div>
-    `;
+    if (emptyState) emptyState.classList.remove('hidden');
     return;
   }
 
-  listContainer.innerHTML = filtered.map(notification => `
-    <div class="notification-item ${notification.DnIsRead ? 'read' : 'unread'}"
-         data-id="${notification.Id}">
-      <div class="notification-header">
-        <span class="notification-type">${notification.DnNotificationTypeName || 'Notification'}</span>
-        <span class="notification-time">${formatDate(notification.CreatedOn)}</span>
-      </div>
-      <div class="notification-title">${escapeHtml(notification.DnTitle)}</div>
-      <div class="notification-message">${escapeHtml(notification.DnMessage)}</div>
-    </div>
-  `).join('');
+  if (emptyState) emptyState.classList.add('hidden');
 
-  // Add click handlers
-  listContainer.querySelectorAll('.notification-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const id = item.dataset.id;
-      handleNotificationClick(id);
-    });
+  // Render notifications
+  filtered.forEach(notification => {
+    const card = createNotificationCard(notification);
+    listContainer.appendChild(card);
   });
 }
 
-/**
- * Handle notification click
- */
-async function handleNotificationClick(id) {
-  const notification = notifications.find(n => n.Id === id);
+function createNotificationCard(notification) {
+  const template = document.getElementById('notification-card-template');
+  const card = template.content.cloneNode(true);
+  const cardElement = card.querySelector('.notification-card');
 
-  if (!notification) return;
+  // Set data attributes
+  cardElement.dataset.id = notification.Id;
+  const typeName = getTypeName(notification.DnNotificationTypeId);
+  cardElement.dataset.type = typeName;
 
-  // Mark as read if unread
-  if (!notification.DnIsRead) {
-    await markAsRead(id);
+  // Add read class if needed
+  if (notification.DnIsRead) {
+    cardElement.classList.add('read');
   }
 
-  // Open notification URL if available
+  // Set title
+  const titleEl = card.querySelector('.notification-title');
+  titleEl.textContent = notification.DnTitle;
+
+  // Set type badge
+  const typeBadge = card.querySelector('.notification-type-badge');
+  typeBadge.textContent = getTypeEmoji(typeName) + ' ' + typeName;
+
+  // Set date
+  const dateEl = card.querySelector('.notification-date');
+  dateEl.textContent = formatDate(notification.CreatedOn);
+
+  // Set message
+  const messageEl = card.querySelector('.notification-message');
+  messageEl.textContent = notification.DnMessage;
+
+  // Show Visa voting if type is visa
+  if (typeName === 'visa') {
+    const visaVoting = card.querySelector('.visa-voting');
+    visaVoting.classList.remove('hidden');
+
+    const dropdown = visaVoting.querySelector('.visa-dropdown');
+    dropdown.addEventListener('change', (e) => {
+      e.stopPropagation();
+      handleVisaVote(notification.Id, e.target.value);
+    });
+  }
+
+  // Delete button
+  const deleteBtn = card.querySelector('.delete-btn');
+  deleteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleDeleteNotification(notification.Id);
+  });
+
+  // Mark as read button
+  const markReadBtn = card.querySelector('.mark-read-btn');
+  markReadBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleMarkAsRead(notification.Id);
+  });
+
+  // Click on card
+  cardElement.addEventListener('click', () => {
+    handleNotificationClick(notification);
+  });
+
+  return cardElement;
+}
+
+// ===== NOTIFICATION ACTIONS =====
+async function handleNotificationClick(notification) {
+  // Mark as read
+  if (!notification.DnIsRead) {
+    await handleMarkAsRead(notification.Id);
+  }
+
+  // Open in Creatio
   if (notification.DnSourceUrl) {
     const settings = await chrome.storage.sync.get('creatioUrl');
     if (settings.creatioUrl) {
@@ -197,14 +290,27 @@ async function handleNotificationClick(id) {
   }
 }
 
-/**
- * Mark notification as read
- */
-async function markAsRead(id) {
+async function handleDeleteNotification(id) {
+  try {
+    await chrome.runtime.sendMessage({
+      action: 'deleteNotification',
+      data: { id }
+    });
+
+    // Update local state
+    notifications = notifications.filter(n => n.Id !== id);
+    renderNotifications();
+    updateNotificationCounts();
+  } catch (error) {
+    console.error('Failed to delete notification:', error);
+  }
+}
+
+async function handleMarkAsRead(id) {
   try {
     await chrome.runtime.sendMessage({
       action: 'markAsRead',
-      id: id
+      data: { id }
     });
 
     // Update local state
@@ -214,214 +320,409 @@ async function markAsRead(id) {
       notification.DnDateRead = new Date().toISOString();
     }
 
-    // Re-render
     renderNotifications();
-    updateNotificationCount();
-
+    updateNotificationCounts();
   } catch (error) {
     console.error('Failed to mark as read:', error);
   }
 }
 
-/**
- * Update notification count badge
- */
-function updateNotificationCount() {
-  const unreadCount = notifications.filter(n => !n.DnIsRead).length;
-  const badge = document.getElementById('notificationCount');
+async function handleMarkAllRead() {
+  try {
+    await chrome.runtime.sendMessage({
+      action: 'markAllAsRead'
+    });
 
-  if (badge) {
-    badge.textContent = unreadCount;
-    badge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+    // Update local state
+    notifications.forEach(n => {
+      n.DnIsRead = true;
+      n.DnDateRead = new Date().toISOString();
+    });
+
+    renderNotifications();
+    updateNotificationCounts();
+  } catch (error) {
+    console.error('Failed to mark all as read:', error);
   }
 }
 
-/**
- * Update connection status indicator
- */
+async function handleVisaVote(id, decision) {
+  if (!decision) return;
+
+  try {
+    await chrome.runtime.sendMessage({
+      action: 'visaVote',
+      data: { id, decision }
+    });
+
+    // Auto mark as read
+    await handleMarkAsRead(id);
+  } catch (error) {
+    console.error('Failed to submit visa vote:', error);
+  }
+}
+
+// ===== NOTIFICATION COUNTS =====
+function updateNotificationCounts() {
+  const total = notifications.length;
+  const unread = notifications.filter(n => !n.DnIsRead).length;
+  const read = notifications.filter(n => n.DnIsRead).length;
+
+  const totalCount = document.getElementById('totalCount');
+  const allCount = document.getElementById('allCount');
+  const unreadCount = document.getElementById('unreadCount');
+  const readCount = document.getElementById('readCount');
+
+  if (totalCount) totalCount.textContent = total;
+  if (allCount) allCount.textContent = total;
+  if (unreadCount) unreadCount.textContent = unread;
+  if (readCount) readCount.textContent = read;
+}
+
+// ===== SYNC =====
+async function handleSync() {
+  const syncButton = document.getElementById('syncButton');
+  if (syncButton) {
+    syncButton.classList.add('syncing');
+  }
+
+  try {
+    await chrome.runtime.sendMessage({ action: 'syncNow' });
+    await loadNotifications();
+    await updateConnectionStatus();
+  } catch (error) {
+    console.error('Sync failed:', error);
+  } finally {
+    if (syncButton) {
+      setTimeout(() => {
+        syncButton.classList.remove('syncing');
+      }, 500);
+    }
+  }
+}
+
+// ===== CONNECTION STATUS =====
 async function updateConnectionStatus() {
   try {
     const response = await chrome.runtime.sendMessage({
       action: 'getConnectionState'
     });
 
-    const statusIndicator = document.getElementById('connectionStatus');
-    if (statusIndicator) {
-      statusIndicator.className = `connection-status ${response.state || 'disconnected'}`;
+    const statusEl = document.getElementById('connectionStatus');
+    if (statusEl && response) {
+      const state = response.state || 'disconnected';
+      statusEl.dataset.state = state;
+
+      const statusText = statusEl.querySelector('.status-text');
+      if (statusText) {
+        const stateNames = {
+          disconnected: 'Disconnected',
+          connecting: 'Connecting',
+          connected: 'Connected',
+          error: 'Error'
+        };
+        statusText.textContent = stateNames[state] || 'Unknown';
+      }
     }
   } catch (error) {
     console.error('Failed to get connection status:', error);
   }
 }
 
-/**
- * Update sync status
- */
-async function updateSyncStatus() {
-  try {
-    const result = await chrome.storage.local.get('lastSyncTimestamp');
-    const timestamp = result.lastSyncTimestamp;
-
-    const statusEl = document.getElementById('syncStatus');
-    if (statusEl && timestamp) {
-      statusEl.textContent = `Last sync: ${formatDate(timestamp)}`;
-    }
-  } catch (error) {
-    console.error('Failed to get sync status:', error);
-  }
-}
-
-/**
- * Handle sync button click
- */
-async function handleSync() {
-  const button = document.getElementById('syncButton');
-  button.disabled = true;
-  button.style.opacity = '0.5';
-
-  try {
-    await chrome.runtime.sendMessage({ action: 'syncNow' });
-    await loadNotifications();
-    await updateSyncStatus();
-
-    // Visual feedback
-    button.textContent = '✓';
-    setTimeout(() => {
-      button.textContent = '🔄';
-    }, 1000);
-
-  } catch (error) {
-    console.error('Sync failed:', error);
-    button.textContent = '✗';
-    setTimeout(() => {
-      button.textContent = '🔄';
-    }, 1000);
-  } finally {
-    button.disabled = false;
-    button.style.opacity = '1';
-  }
-}
-
-/**
- * Load settings into options tab
- */
+// ===== SETTINGS =====
 async function loadSettings() {
   try {
     const settings = await chrome.storage.sync.get([
+      'creatioUrl',
+      'notificationTimeout',
+      'bringToFrontInterval',
+      'repeatCount',
       'deliveryMode',
-      'notificationTimeout'
+      'language',
+      'notificationColors',
+      'notificationTypesEnabled'
     ]);
 
-    if (settings.deliveryMode) {
-      const deliveryModeEl = document.getElementById('deliveryMode');
-      if (deliveryModeEl) {
-        deliveryModeEl.value = settings.deliveryMode;
-      }
+    // Connection
+    if (settings.creatioUrl) {
+      const urlInput = document.getElementById('creatioUrl');
+      if (urlInput) urlInput.value = settings.creatioUrl;
     }
 
+    // Timing
     if (settings.notificationTimeout !== undefined) {
-      const timeoutEl = document.getElementById('notificationTimeout');
-      if (timeoutEl) {
-        timeoutEl.value = settings.notificationTimeout;
-      }
+      const timeoutInput = document.getElementById('notificationTimeout');
+      if (timeoutInput) timeoutInput.value = settings.notificationTimeout;
+    }
+
+    if (settings.bringToFrontInterval !== undefined) {
+      const intervalInput = document.getElementById('bringToFrontInterval');
+      if (intervalInput) intervalInput.value = settings.bringToFrontInterval;
+    }
+
+    if (settings.repeatCount !== undefined) {
+      const repeatSelect = document.getElementById('repeatCount');
+      if (repeatSelect) repeatSelect.value = settings.repeatCount;
+    }
+
+    // Delivery mode
+    if (settings.deliveryMode) {
+      const deliverySelect = document.getElementById('deliveryMode');
+      if (deliverySelect) deliverySelect.value = settings.deliveryMode;
+    }
+
+    // Language
+    if (settings.language) {
+      const langSelect = document.getElementById('language');
+      if (langSelect) langSelect.value = settings.language;
+    }
+
+    // Notification types colors and enabled state
+    if (settings.notificationColors) {
+      Object.entries(settings.notificationColors).forEach(([type, color]) => {
+        const colorInput = document.querySelector(`input[name="color-${type}"]`);
+        if (colorInput) colorInput.value = color;
+      });
+    }
+
+    if (settings.notificationTypesEnabled) {
+      Object.entries(settings.notificationTypesEnabled).forEach(([type, enabled]) => {
+        const checkbox = document.querySelector(`input[name="type-enabled-${type}"]`);
+        if (checkbox) checkbox.checked = enabled;
+      });
     }
   } catch (error) {
     console.error('Failed to load settings:', error);
   }
 }
 
-/**
- * Save quick option
- */
-async function saveQuickOption(event) {
-  const key = event.target.id;
-  const value = event.target.value;
-
+async function handleSaveSettings() {
   try {
-    await chrome.storage.sync.set({ [key]: parseInt(value) || value });
-    console.log(`Saved ${key}:`, value);
-  } catch (error) {
-    console.error('Failed to save setting:', error);
-  }
-}
+    const settings = {
+      creatioUrl: document.getElementById('creatioUrl')?.value,
+      notificationTimeout: parseInt(document.getElementById('notificationTimeout')?.value) || 0,
+      bringToFrontInterval: parseInt(document.getElementById('bringToFrontInterval')?.value) || 20,
+      repeatCount: document.getElementById('repeatCount')?.value,
+      deliveryMode: document.getElementById('deliveryMode')?.value,
+      language: document.getElementById('language')?.value,
+      notificationColors: {},
+      notificationTypesEnabled: {}
+    };
 
-/**
- * Open settings page
- */
-function openSettings() {
-  chrome.runtime.openOptionsPage();
-}
+    // Collect colors
+    ['visa', 'reminder', 'system', 'email', 'custom', 'esn'].forEach(type => {
+      const colorInput = document.querySelector(`input[name="color-${type}"]`);
+      if (colorInput) {
+        settings.notificationColors[type] = colorInput.value;
+      }
 
-/**
- * Open instructions page
- */
-function openInstructions() {
-  chrome.tabs.create({
-    url: chrome.runtime.getURL('pages/instructions.html')
-  });
-}
-
-/**
- * Open feedback page
- */
-function openFeedbackPage() {
-  chrome.tabs.create({
-    url: chrome.runtime.getURL('pages/feedback.html')
-  });
-}
-
-/**
- * Create test notification
- */
-async function createTestNotification() {
-  const button = document.getElementById('createTestNotification');
-  button.disabled = true;
-  button.textContent = '⏳ Creating...';
-
-  try {
-    const response = await chrome.runtime.sendMessage({
-      action: 'createTestNotification',
-      data: {
-        title: 'Тестове повідомлення Віза',
-        message: 'Це тестове повідомлення типу "Віза". Воно демонструє як працює розширення. Ви можете натиснути на нього щоб відкрити пов\'язану сторінку в Creatio.',
-        typeId: 'ead36165-7815-45d1-9805-1faa47de504a',
-        typeName: 'Visa',
-        sourceUrl: '/0/CardModule/Test',
-        priority: 1
+      const checkbox = document.querySelector(`input[name="type-enabled-${type}"]`);
+      if (checkbox) {
+        settings.notificationTypesEnabled[type] = checkbox.checked;
       }
     });
 
-    if (response.success) {
-      button.textContent = '✅ Created!';
+    await chrome.storage.sync.set(settings);
 
-      // Reload notifications
-      await loadNotifications();
-
-      // Switch to notifications tab
-      switchTab('notifications');
+    // Show feedback
+    const saveBtn = document.getElementById('saveSettingsBtn');
+    if (saveBtn) {
+      const originalText = saveBtn.textContent;
+      saveBtn.textContent = '✓ SAVED';
+      saveBtn.style.backgroundColor = 'var(--color-success)';
 
       setTimeout(() => {
-        button.textContent = '🧪 Create Test Notification';
-        button.disabled = false;
+        saveBtn.textContent = originalText;
+        saveBtn.style.backgroundColor = '';
       }, 2000);
-    } else {
-      throw new Error(response.error || 'Failed to create test notification');
     }
-
   } catch (error) {
-    console.error('Failed to create test notification:', error);
-    button.textContent = '❌ Error!';
-
-    setTimeout(() => {
-      button.textContent = '🧪 Create Test Notification';
-      button.disabled = false;
-    }, 2000);
+    console.error('Failed to save settings:', error);
   }
 }
 
-/**
- * Format date to relative time
- */
+async function handleResetSettings() {
+  if (!confirm('Are you sure you want to reset all settings to default?')) {
+    return;
+  }
+
+  try {
+    await chrome.storage.sync.clear();
+    await loadSettings();
+    alert('Settings reset to default');
+  } catch (error) {
+    console.error('Failed to reset settings:', error);
+  }
+}
+
+async function handleTestConnection() {
+  const testBtn = document.getElementById('testConnectionBtn');
+  if (testBtn) {
+    testBtn.disabled = true;
+    testBtn.textContent = 'Testing...';
+  }
+
+  try {
+    const response = await chrome.runtime.sendMessage({
+      action: 'testConnection'
+    });
+
+    if (response && response.success) {
+      alert('Connection successful!');
+    } else {
+      alert('Connection failed: ' + (response?.error || 'Unknown error'));
+    }
+  } catch (error) {
+    console.error('Test connection failed:', error);
+    alert('Connection test failed: ' + error.message);
+  } finally {
+    if (testBtn) {
+      testBtn.disabled = false;
+      testBtn.textContent = 'Test Connection';
+    }
+  }
+}
+
+async function handleExportLogs() {
+  try {
+    const response = await chrome.runtime.sendMessage({
+      action: 'exportLogs'
+    });
+
+    if (response && response.logs) {
+      const blob = new Blob([response.logs], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `creatio-logs-${new Date().toISOString()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  } catch (error) {
+    console.error('Failed to export logs:', error);
+  }
+}
+
+async function handleClearCache() {
+  if (!confirm('Are you sure you want to clear the cache?')) {
+    return;
+  }
+
+  try {
+    await chrome.runtime.sendMessage({
+      action: 'clearCache'
+    });
+    alert('Cache cleared successfully');
+  } catch (error) {
+    console.error('Failed to clear cache:', error);
+  }
+}
+
+// ===== INSTRUCTIONS =====
+function handleDownloadPackage() {
+  // TODO: Implement package download
+  alert('Package download functionality coming soon!');
+}
+
+// ===== FEEDBACK =====
+function setupStarRating() {
+  const stars = document.querySelectorAll('.star');
+
+  stars.forEach(star => {
+    star.addEventListener('mouseenter', () => {
+      const rating = parseInt(star.dataset.rating);
+      highlightStars(rating);
+    });
+
+    star.addEventListener('mouseleave', () => {
+      highlightStars(selectedRating);
+    });
+
+    star.addEventListener('click', () => {
+      selectedRating = parseInt(star.dataset.rating);
+      stars.forEach(s => s.classList.remove('selected'));
+      highlightStars(selectedRating);
+      stars.forEach((s, index) => {
+        if (index < selectedRating) {
+          s.classList.add('selected');
+        }
+      });
+    });
+  });
+}
+
+function highlightStars(rating) {
+  const stars = document.querySelectorAll('.star');
+  stars.forEach((star, index) => {
+    if (index < rating) {
+      star.classList.add('hovered');
+    } else {
+      star.classList.remove('hovered');
+    }
+  });
+}
+
+async function handleSendFeedback() {
+  const message = document.getElementById('feedbackMessage')?.value;
+
+  if (!message || message.trim() === '') {
+    alert('Please enter your feedback message');
+    return;
+  }
+
+  if (selectedRating === 0) {
+    alert('Please select a rating');
+    return;
+  }
+
+  try {
+    await chrome.runtime.sendMessage({
+      action: 'sendFeedback',
+      data: {
+        rating: selectedRating,
+        message: message
+      }
+    });
+
+    alert('Thank you for your feedback!');
+
+    // Reset form
+    document.getElementById('feedbackMessage').value = '';
+    selectedRating = 0;
+    document.querySelectorAll('.star').forEach(s => {
+      s.classList.remove('selected', 'hovered');
+    });
+  } catch (error) {
+    console.error('Failed to send feedback:', error);
+    alert('Failed to send feedback. Please try again.');
+  }
+}
+
+// ===== UTILITY FUNCTIONS =====
+function getTypeName(typeId) {
+  const typeMap = {
+    'ead36165-7815-45d1-9805-1faa47de504a': 'visa',
+    '337065ba-e6e6-4086-b493-0f6de115bc7a': 'reminder',
+    '7e1bf266-2e6b-49a5-982b-4ae407f3ae26': 'system',
+    '8ebcc160-7a78-444b-8904-0a78348a5141': 'email',
+    'ae6c7636-32fd-4548-91a7-1784a28e7f9e': 'custom',
+    'fa41b6a0-eafd-4bb9-a913-aa74000b46f6': 'esn'
+  };
+  return typeMap[typeId] || 'custom';
+}
+
+function getTypeEmoji(typeName) {
+  const emojiMap = {
+    'visa': '✍️',
+    'reminder': '🔔',
+    'system': '⚙️',
+    'email': '📧',
+    'custom': '⭐',
+    'esn': '💬'
+  };
+  return emojiMap[typeName] || '📌';
+}
+
 function formatDate(dateString) {
   const date = new Date(dateString);
   const now = new Date();
@@ -429,7 +730,7 @@ function formatDate(dateString) {
 
   // Less than 1 minute
   if (diff < 60000) {
-    return 'Just now';
+    return 'just now';
   }
 
   // Less than 1 hour
@@ -441,36 +742,24 @@ function formatDate(dateString) {
   // Less than 24 hours
   if (diff < 86400000) {
     const hours = Math.floor(diff / 3600000);
-    return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    return `${hours}h ago`;
   }
 
-  // More than 24 hours
-  return date.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
+  // Full date
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
   });
 }
 
-/**
- * Escape HTML special characters
- */
-function escapeHtml(text) {
-  const map = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
-  };
-  return (text || '').replace(/[&<>"']/g, m => map[m]);
+// ===== AUTO REFRESH =====
+function startAutoRefresh() {
+  setInterval(async () => {
+    if (currentTab === 'notifications') {
+      await loadNotifications();
+      await updateConnectionStatus();
+    }
+  }, 10000); // Every 10 seconds
 }
-
-// Refresh notifications every 10 seconds
-setInterval(async () => {
-  if (currentTab === 'notifications') {
-    await loadNotifications();
-    await updateConnectionStatus();
-    await updateSyncStatus();
-  }
-}, 10000);
